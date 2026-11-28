@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NeLUNO(ネルーノ) | 二度寝防止アラームと睡眠の音のアプリ</title>
+<meta name="description" content="NeLUNO(ネルーノ)は、二度寝防止アラーム、寝る前から朝までの睡眠の音、いびきの場面の聞き返し、朝の記録ができる iPhone アプリです。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NeLUNO">
+<meta property="og:title" content="NeLUNO(ネルーノ) | 二度寝防止アラームと睡眠の音">
+<meta property="og:description" content="寝る前から起きるまでの音と、朝の記録の iPhone アプリ。公開準備中。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0f1526">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script>document.documentElement.className='js'</script>
+<style>
+:root{--bg:#0f1526;--card:#172036;--line:#26324f;--muted:#5e6e96;--light:#ebe3d3;--point:#d9553b;--text:#f4f0e6;--sub:#a8b0c4;--ease:cubic-bezier(.32,.72,.28,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.85 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+h2{font-size:26px;line-height:1.55;font-weight:700;letter-spacing:.02em;text-wrap:balance}
+.sec{position:relative;max-width:520px;margin:0 auto;padding:96px 24px;text-align:center}
+.lead{color:var(--sub);margin-top:14px;font-size:15px}
+.small{font-size:12px;color:var(--sub);line-height:1.8}
+
+.js .rv{opacity:0;transform:translateY(22px);filter:blur(7px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none;filter:none}
+
+/* 上の帯 */
+.bar{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;background:rgba(15,21,38,.94);border-bottom:1px solid var(--line);transform:translateY(-110%);transition:transform .5s var(--ease)}
+.bar.show{transform:none}
+.bar b{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.08em}
+.bar img{width:20px}
+.bar a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:5px 14px}
+
+/* はじめの画面 */
+.hero{height:100vh;height:100svh;min-height:560px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.hero .bg{position:absolute;inset:0;background:url(bg_worry.jpg) center bottom/cover no-repeat;opacity:.75}
+.hero .bg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(rgba(15,21,38,0),var(--bg))}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .in-hero{position:relative;padding:0 24px;will-change:transform,opacity}
+.hero .moon{width:118px;margin:0 auto 26px}
+.hero h1{font-size:40px;letter-spacing:.14em;font-weight:700;line-height:1.3}
+.hero .en{color:var(--sub);font-size:13px;letter-spacing:.18em;margin-top:6px}
+.hero .copy{font-size:19px;margin-top:22px;letter-spacing:.06em}
+.hero .what{font-size:13px;color:var(--sub);margin-top:8px}
+.js .hero .a{opacity:0;animation:up 1.3s var(--ease) forwards}
+@keyframes up{from{opacity:0;transform:translateY(18px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.down{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);left:50%;width:22px;height:22px;margin-left:-11px}
+.down i{position:absolute;inset:0;border-right:2px solid var(--light);border-bottom:2px solid var(--light);transform:rotate(45deg) scale(.6);animation:nod 2.4s ease-in-out infinite}
+@keyframes nod{50%{translate:0 8px;opacity:.4}}
+
+/* シャボン玉 */
+.bubbles{position:relative;height:340px;margin-top:34px}
+.bw{position:absolute;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.bubble{width:var(--s);height:var(--s);border-radius:50%;position:relative;font-size:14px;font-weight:600;background:rgba(235,227,211,.05);transition:transform .25s var(--ease),opacity .25s}
+.bubble::before{content:"";position:absolute;inset:0;border-radius:50%;padding:2px;background:conic-gradient(from 20deg,#9fb8e8,#c8b4e6,#f0cfc0,#ebe3d3,#a8dccf,#9fb8e8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75}
+.bubble::after{content:"";position:absolute;left:19%;top:13%;width:24%;height:12%;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-32deg)}
+.bubble:active{transform:scale(.93)}
+.bubble.pop{transform:scale(1.35);opacity:0;pointer-events:none}
+.drop{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--light);pointer-events:none}
+.answers{display:grid;gap:10px;margin-top:20px;text-align:left}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;animation:up .6s var(--ease)}
+.ans b{display:block;font-size:13px;color:var(--light)}
+.ans span{font-size:15px}
+.again{margin-top:18px;font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+
+/* 流れ */
+.flow{position:relative;list-style:none;margin-top:44px;text-align:left}
+.flow::before,.flow .line{content:"";position:absolute;left:43px;top:30px;bottom:30px;width:2px;background:var(--line)}
+.flow .line{background:var(--light);transform-origin:top;transform:scaleY(var(--p,0))}
+.flow li{position:relative;display:flex;align-items:center;gap:18px;padding:16px 0}
+.flow .pic{flex:none;width:88px;height:88px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;position:relative;z-index:1}
+.flow .pic img{width:64px;height:64px;object-fit:contain}
+.flow time{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.flow strong{display:block;font-size:18px;line-height:1.5}
+.flow p{font-size:14px;color:var(--sub);line-height:1.6}
+
+/* 場面(背景が切り替わる) */
+.stage{position:relative}
+.backs{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;z-index:0}
+.backs div{position:absolute;inset:0;background-position:center bottom;background-size:cover;opacity:0;transform:scale(1.07);transition:opacity 1.2s var(--ease),transform 6s ease-out}
+.backs div.on{opacity:1;transform:none}
+.backs::after{content:"";position:absolute;inset:0;background:rgba(15,21,38,.28)}
+.scenes{position:relative;z-index:1;margin-top:-100vh;margin-top:-100lvh}
+.scene{min-height:100vh;min-height:100lvh;display:flex;flex-direction:column;justify-content:flex-end;max-width:520px;margin:0 auto;padding:110px 20px 56px}
+.panel{background:rgba(15,21,38,.9);border:1px solid var(--line);border-radius:24px;padding:24px 20px;text-align:center}
+.panel h2{font-size:22px}
+.panel .tag{font-size:12px;letter-spacing:.16em;color:var(--sub)}
+.panel p{font-size:14px;color:var(--sub);margin-top:8px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.chips button{border:1px solid var(--line);border-radius:14px;padding:8px 0;font-size:13px;transition:background .3s,color .3s}
+.chips button[aria-pressed=true]{background:var(--light);color:var(--bg);font-weight:700}
+.wave{width:100%;height:68px;margin-top:14px;display:block}
+.night{position:relative;height:86px;margin-top:18px;border-bottom:1px solid var(--line)}
+.night i{position:absolute;bottom:0;width:6px;margin-left:-3px;border-radius:3px 3px 0 0;background:var(--light);height:var(--h);transform-origin:bottom;transition:transform .7s var(--ease);transition-delay:var(--d)}
+.js .night i{transform:scaleY(0)}
+.js .in .night i,.js .night.in i{transform:none}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:4px}
+.clock{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.clock svg{width:44px;height:44px;transform-origin:50% 12%}
+.clock b{font-size:52px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+.in .clock svg{animation:ring 2.2s ease-in-out infinite}
+@keyframes ring{0%,45%,100%{transform:rotate(0)}5%,15%,25%,35%{transform:rotate(16deg)}10%,20%,30%,40%{transform:rotate(-16deg)}}
+.steps{display:flex;justify-content:center;gap:clamp(14px,6vw,28px);margin-top:10px;height:70px}
+.steps img{width:20px;height:44px;object-fit:contain;opacity:0;rotate:90deg}
+.steps img:nth-child(odd){align-self:flex-end;margin-bottom:-4px}
+.steps img:nth-child(even){align-self:flex-start;margin-top:-4px;scale:-1 1}
+.in .steps img{animation:step 5s ease infinite;animation-delay:calc(var(--n)*.38s)}
+@keyframes step{0%{opacity:0}6%,60%{opacity:1}75%,100%{opacity:0}}
+
+/* 星の瓶 */
+.jar{position:relative;width:min(270px,74vw);aspect-ratio:643/900;margin:30px auto 0;display:block}
+.jar .glass{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.jar .star{position:absolute;width:17%;left:var(--x);bottom:var(--y);rotate:var(--r);pointer-events:none}
+.js .jar .star{opacity:0;translate:0 -260px}
+.jar.fall .star{animation:fall .95s cubic-bezier(.5,0,.75,.4) forwards;animation-delay:var(--d)}
+@keyframes fall{0%{opacity:0;translate:0 -260px}12%{opacity:1}72%{translate:0 0}84%{translate:0 -12px}100%{opacity:1;translate:0 0}}
+.jar.hop .star{animation:hop .9s var(--ease);animation-delay:var(--hd);opacity:1;translate:0 0}
+@keyframes hop{45%{translate:var(--hx) var(--hy);rotate:calc(var(--r) + 140deg)}}
+.count{margin-top:12px;font-size:14px;color:var(--sub)}
+.count b{font-size:34px;color:var(--text);margin:0 4px;font-variant-numeric:tabular-nums}
+
+/* 30日 */
+.moons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:36px;align-items:end}
+.moons figure img{width:100%;aspect-ratio:1;object-fit:contain}
+.moons figcaption{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.5}
+.moons figcaption b{display:block;color:var(--text);font-size:14px}
+.js .moons figure{opacity:.12;transform:translateY(14px) scale(.9);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d)}
+.js .moons.in figure{opacity:1;transform:none}
+.growth{width:100%;margin-top:30px;mix-blend-mode:lighten}
+
+/* 一覧 */
+.rows{list-style:none;margin-top:34px;text-align:left;border-top:1px solid var(--line)}
+.rows li{display:flex;gap:14px;padding:18px 2px;border-bottom:1px solid var(--line)}
+.rows svg{flex:none;width:24px;height:24px;margin-top:3px;stroke:var(--light);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rows b{display:block;font-size:15px}
+.rows span{font-size:13px;color:var(--sub);display:block;line-height:1.7}
+
+/* 料金 */
+.plan{margin-top:20px;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:22px 20px;text-align:left}
+.plan h3{font-size:14px;color:var(--sub);font-weight:600}
+.plan .yen{font-size:32px;font-weight:700;line-height:1.4}
+.plan .yen small{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px}
+.plan ul{list-style:none;margin-top:8px;font-size:14px}
+.plan li{padding-left:18px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:.75em;width:7px;height:7px;border-radius:50%;background:var(--point)}
+.trial{list-style:none;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.plan .trial li{padding:0 0 10px 62px;font-size:13px;color:var(--sub)}
+.plan .trial li::before{display:none}
+.trial b{position:absolute;left:0;color:var(--text);font-size:13px}
+
+/* 長押し */
+.hold{position:relative;width:150px;height:150px;margin:36px auto 0;border-radius:50%;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.hold circle{fill:none;stroke-width:3}
+.hold .track{stroke:var(--line)}
+.hold .prog{stroke:var(--point);stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440}
+.hold img{width:70px;transition:transform .3s var(--ease);pointer-events:none}
+.hold.done img{animation:yay 1s var(--ease)}
+@keyframes yay{40%{transform:scale(1.35) rotate(20deg)}}
+.said{min-height:2em;margin-top:18px;font-size:17px}
+
+/* よくある質問 */
+details{border-bottom:1px solid var(--line);text-align:left}
+details:first-of-type{border-top:1px solid var(--line);margin-top:30px}
+summary{list-style:none;cursor:pointer;padding:18px 34px 18px 2px;position:relative;font-size:15px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:8px;top:24px;width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);transition:transform .3s var(--ease)}
+details[open] summary::after{transform:rotate(225deg)}
+details p{padding:0 2px 18px;font-size:14px;color:var(--sub)}
+
+.last{position:relative;text-align:center;padding:300px 24px 40px;background:url(bg_morning.jpg) center 82%/cover}
+.last::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),rgba(15,21,38,.15) 30%,rgba(15,21,38,.35) 55%,var(--bg) 86%)}
+.last>*{position:relative}
+.soon{display:inline-block;margin-top:20px;background:var(--light);color:var(--bg);font-weight:700;border-radius:99px;padding:14px 28px}
+footer{max-width:520px;margin:0 auto;padding:28px 24px calc(env(safe-area-inset-bottom) + 40px);text-align:center}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:13px;margin-bottom:18px}
+
+@media (min-width:760px){.backs div{background-size:auto 100%;background-repeat:no-repeat;background-color:var(--bg)}.hero .bg,.last{background-size:cover}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv,.js .hero .a,.js .moons figure,.js .jar .star{opacity:1;transform:none;translate:none;filter:none}
+  .js .night i{transform:none}
+  .in .steps img{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar"><b><img src="moon_logo.png" alt="">NeLUNO</b><a href="#price">料金</a></div>
+
+<header class="hero" id="hero">
+  <div class="bg" aria-hidden="true"></div>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="in-hero" id="heroText">
+    <img class="moon a" style="animation-delay:.5s" src="moon_logo.png" alt="">
+    <h1 class="a" style="animation-delay:1s">NeLUNO</h1>
+    <p class="en a" style="animation-delay:1.25s">Make tonight yours.</p>
+    <p class="copy a" style="animation-delay:1.7s">今夜を、あなたらしく。</p>
+    <p class="what a" style="animation-delay:2.1s">眠る前から起きるまでの音と、朝の記録の iPhone アプリ</p>
+  </div>
+  <a class="down" href="#worry" aria-label="下へ進む"><i></i></a>
+</header>
+
+<main>
+<section class="sec" id="worry">
+  <h2 class="rv">夜のことで、<br>気になるのは?</h2>
+  <p class="lead rv" style="--d:.15s">シャボン玉を押してください。</p>
+  <div class="bubbles rv" id="bubbles" style="--d:.25s">
+    <span class="bw" style="left:4%;top:8px"><button class="bubble" style="--s:116px" data-a="夜のはじめに、入眠の音を流します。">寝つけない</button></span>
+    <span class="bw" style="right:3%;top:0;animation-delay:-1.3s"><button class="bubble" style="--s:128px" data-a="もう一度鳴らして、歩く・計算・長押しで止めます。">二度寝</button></span>
+    <span class="bw" style="left:32%;top:112px;animation-delay:-2.6s"><button class="bubble" style="--s:106px" data-a="いびきと判定した場面だけを残し、朝に聞き返せます。">いびき</button></span>
+    <span class="bw" style="left:2%;top:204px;animation-delay:-3.8s"><button class="bubble" style="--s:124px" data-a="起きる時刻の少し前から、朝の音を流します。">寝起き</button></span>
+    <span class="bw" style="right:4%;top:196px;animation-delay:-5s"><button class="bubble" style="--s:132px" data-a="就寝と起床の記録を、グラフでふり返ります。">生活リズム</button></span>
+  </div>
+  <div class="answers" id="answers" aria-live="polite"></div>
+  <button class="again" id="again" hidden>もう一度ふくらませる</button>
+</section>
+
+<section class="sec">
+  <h2 class="rv">今夜から、<br>こう過ごします</h2>
+  <ol class="flow" id="flow">
+    <span class="line" aria-hidden="true"></span>
+    <li class="rv"><span class="pic"><img src="flow_evening.png" alt="" loading="lazy"></span><div><time>22:30</time><strong>夜の準備</strong><p>音を選んで、ととのえる</p></div></li>
+    <li class="rv"><span class="pic"><img src="flow_sleep.png" alt="" loading="lazy"></span><div><time>0:00</time><strong>寝ている間</strong><p>いびきの場面を残す</p></div></li>
+    <li class="rv"><span class="pic"><img src="flow_morning.png" alt="" loading="lazy"></span><div><time>7:00</time><strong>朝の目覚め</strong><p>音で起きて、二度寝を防ぐ</p></div></li>
+    <li class="rv"><span class="pic"><img src="flow_jar.png" alt="" loading="lazy"></span><div><time>7:10</time><strong>続ける</strong><p>星と記録がたまる</p></div></li>
+  </ol>
+  <p class="small rv">時刻は例です。いびきの記録と二度寝防止は、設定で入れたときに動きます。</p>
+</section>
+
+<div class="stage">
+  <div class="backs" aria-hidden="true">
+    <div class="on" style="background-image:url(bg_evening.jpg)"></div>
+    <div style="background-image:url(bg_sleep.jpg)"></div>
+    <div style="background-image:url(bg_morning.jpg)"></div>
+  </div>
+  <div class="scenes">
+    <section class="scene" data-bg="0">
+      <div class="panel rv">
+        <span class="tag">夜の準備</span>
+        <h2>好きな音を、選ぶ</h2>
+        <p>音は3つまで重ねて、大きさを変えられます。</p>
+        <div class="chips" id="chips">
+          <button aria-pressed="false" data-w="rain">雨</button>
+          <button aria-pressed="true" data-w="sea">海の波</button>
+          <button aria-pressed="false" data-w="wood">森</button>
+          <button aria-pressed="false" data-w="fire">たき火</button>
+        </div>
+        <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+        <p class="small">この絵は音の雰囲気です。このページでは音は鳴りません。</p>
+      </div>
+    </section>
+    <section class="scene" data-bg="1">
+      <div class="panel rv">
+        <span class="tag">寝ている間</span>
+        <h2>いびきの音がした<br>場面だけを残します</h2>
+        <p>話し声と判定した場面は残しません。<br>音は、お使いの端末の中だけ。14日で消えます。</p>
+        <div class="night" aria-label="いびきの場面の表示の例">
+          <i style="left:12%;--h:34px;--d:.2s"></i><i style="left:18%;--h:56px;--d:.35s"></i><i style="left:23%;--h:28px;--d:.5s"></i><i style="left:47%;--h:70px;--d:.75s"></i><i style="left:52%;--h:42px;--d:.9s"></i><i style="left:78%;--h:50px;--d:1.15s"></i><i style="left:84%;--h:24px;--d:1.3s"></i>
+        </div>
+        <div class="axis"><span>23:30</span><span>例</span><span>7:00</span></div>
+        <p class="small">判定には誤りがあります。診断はしません。同じ部屋の人がいるときは、同意を得てください。</p>
+      </div>
+    </section>
+    <section class="scene" data-bg="2">
+      <div class="panel rv">
+        <span class="tag">朝の目覚め</span>
+        <h2>音で起きて、<br>二度寝を防ぐ</h2>
+        <div class="clock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ebe3d3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v1.5M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4"/></svg>
+          <b>7:00</b>
+        </div>
+        <div class="steps" aria-hidden="true">
+          <img style="--n:0" src="footprint.png" alt=""><img style="--n:1" src="footprint.png" alt=""><img style="--n:2" src="footprint.png" alt=""><img style="--n:3" src="footprint.png" alt=""><img style="--n:4" src="footprint.png" alt=""><img style="--n:5" src="footprint.png" alt="">
+        </div>
+        <p>歩く・計算・長押しから、起きたことの確かめ方を選べます。</p>
+        <p class="small">アラームは端末の状態によって鳴らないことがあります。大切な日は、ほかの目覚ましも使ってください。</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="sec">
+  <h2 class="rv">朝の記録ひとつで、<br>星がひとつ</h2>
+  <p class="lead rv" style="--d:.15s">毎月、新しい瓶になります。<br>瓶を押すと、星がはねます。</p>
+  <button class="jar" id="jar" aria-label="星の瓶。押すと星がはねます"><img class="glass" src="jar_glass.png" alt="" loading="lazy"></button>
+  <p class="count">記録した夜<b id="num">0</b></p>
+  <p class="small">表示は例です。</p>
+</section>
+
+<section class="sec">
+  <h2 class="rv">続けるほど、<br>育っていく</h2>
+  <p class="lead rv" style="--d:.15s">記録した夜の数で、小さな生き物が育ちます。<br>休んでも、後戻りしません。</p>
+  <div class="moons rv-plain" id="moons">
+    <figure style="--d:.1s"><img src="moon_1.png" alt="" loading="lazy"><figcaption><b>誕生</b>はじめ</figcaption></figure>
+    <figure style="--d:.55s"><img src="moon_2.png" alt="" loading="lazy"><figcaption><b>成長</b>3夜から</figcaption></figure>
+    <figure style="--d:1s"><img src="moon_3.png" alt="" loading="lazy"><figcaption><b>進化</b>14夜から</figcaption></figure>
+    <figure style="--d:1.45s"><img src="moon_4.png" alt="" loading="lazy"><figcaption><b>覚醒</b>30夜から</figcaption></figure>
+  </div>
+  <img class="growth rv" src="growth.png" alt="育っていく小さな生き物の4つの姿" loading="lazy">
+</section>
+
+<section class="sec">
+  <h2 class="rv">記録は、<br>あなたの端末の中に</h2>
+  <ul class="rows">
+    <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><div><b>睡眠の記録と音声は、端末の中だけ</b><span>提供者のサーバーへは送りません。</span></div></li>
+    <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.6-3.6 4.3-5 7.5-5s5.9 1.4 7.5 5M4 4l16 16"/></svg><div><b>アカウント登録も、広告もありません</b><span>広告のための追跡もしません。</span></div></li>
+    <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6"/></svg><div><b>外へ送るのは、購入に関する情報</b><span>購入の処理は Apple が行います。購読の集計のために、匿名の識別子などを米国の RevenueCat 社へ送ります。</span></div></li>
+    <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg><div><b>マイクなどの許可は、任意です</b><span>いびきの記録は、はじめはオフです。</span></div></li>
+  </ul>
+  <p class="small rv" style="margin-top:18px">くわしくは <a href="privacy.html">プライバシーポリシー</a> をご覧ください。</p>
+</section>
+
+<section class="sec" id="price">
+  <h2 class="rv">料金</h2>
+  <div class="plan rv">
+    <h3>無料</h3>
+    <p class="yen">¥0</p>
+    <ul><li>起きるアラーム</li><li>朝の記録</li><li>アンビエントの音</li><li>最初の1夜は、すべての機能</li></ul>
+  </div>
+  <div class="plan rv">
+    <h3>年間プラン</h3>
+    <p class="yen">¥7,800<small>/ 年(税込)</small></p>
+    <ul><li>すべての音と、うなりの流れ</li><li>いびきの記録と、二度寝防止</li><li>早めに鳴らす機能</li><li>ふり返りと、成長の記録</li></ul>
+    <ol class="trial">
+      <li><b>今日</b>はじめて購読する方は、7日間の無料トライアル</li>
+      <li><b>終了前</b>通知を許可していれば、お知らせします</li>
+      <li><b>7日後</b>¥7,800 / 年の支払いがはじまります</li>
+    </ol>
+  </div>
+  <div class="plan rv">
+    <h3>月額プラン</h3>
+    <p class="yen">¥1,450<small>/ 月(税込)</small></p>
+    <ul><li>使える機能は、年間プランと同じ</li><li>無料トライアルはありません</li></ul>
+  </div>
+  <p class="small rv" style="margin-top:18px;text-align:left">購読は、期間が終わる24時間前までに解約しないかぎり、自動で更新されます。解約は、iPhone の「設定」の「サブスクリプション」から行います。アプリを削除しても解約にはなりません。実際の請求額は、購入の画面の表示です。<a href="terms.html">利用規約</a> / <a href="tokushoho.html">特定商取引法に基づく表示</a></p>
+</section>
+
+<section class="sec">
+  <h2 class="rv">長く押して、<br>おやすみ</h2>
+  <button class="hold rv" id="hold" aria-label="3秒間、長く押す">
+    <svg viewBox="0 0 150 150" aria-hidden="true"><circle class="track" cx="75" cy="75" r="70"/><circle class="prog" id="prog" cx="75" cy="75" r="70"/></svg>
+    <img src="star.png" alt="" loading="lazy">
+  </button>
+  <p class="said" id="said" aria-live="polite">3秒間、押してください</p>
+</section>
+
+<section class="sec">
+  <h2 class="rv">よくある質問</h2>
+  <details><summary>眠れるようになりますか?</summary><p>効果は保証できません。本アプリは医療機器ではありません。眠れない状態が続くときは、医師などの専門家に相談してください。</p></details>
+  <details><summary>ふり返りの数字は、何を測っていますか?</summary><p>入力した就寝と起床の時刻や、すっきり度をもとにしています。眠っていた時間や、眠りの深さを測ったものではありません。</p></details>
+  <details><summary>対応している端末は?</summary><p>iPhone(iOS 17 以上)です。起床の時刻に OS のアラームを鳴らす機能は、iOS 26 以上で使えます。</p></details>
+  <details><summary>解約はどこでしますか?</summary><p>iPhone の「設定」アプリで、一番上の名前を押し、「サブスクリプション」から解約します。くわしくは <a href="support.html">サポート</a> をご覧ください。</p></details>
+</section>
+
+<section class="last">
+  <h2 class="rv">今夜を、あなたらしく。</h2>
+  <p class="soon rv" style="--d:.2s">App Store で公開準備中</p>
+</section>
+</main>
+
+<footer>
+  <nav><a href="privacy.html">プライバシーポリシー</a><a href="terms.html">利用規約</a><a href="tokushoho.html">特定商取引法に基づく表示</a><a href="support.html">サポート</a></nav>
+  <p class="small">本アプリは医療機器ではありません。<br>NeLUNO運営局</p>
+</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=v=>Math.max(0,Math.min(1,v));
+const onSee=(el,fn,th=.2)=>{ if(!('IntersectionObserver'in window)){fn();return}
+  new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){fn();o.disconnect()}}),{threshold:th}).observe(el) };
+
+$$('.rv,#moons').forEach(el=>onSee(el,()=>el.classList.add('in'),.18));
+
+/* 星: 下から浮かび上がり、下へ送ると外へ流れ出す(点だけ。尾は引かない) */
+const sky=$('#sky'), g=sky.getContext('2d'), hero=$('#hero'), heroText=$('#heroText');
+let W=0,H=0,stars=[],start=null,p=0,heroOn=true;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=sky.clientWidth;H=sky.clientHeight;sky.width=W*d;sky.height=H*d;g.setTransform(d,0,0,d,0,0)}
+function seed(){stars=Array.from({length:130},()=>({x:Math.random(),y:Math.random()*.86,r:Math.random()<.1?2.1:.5+Math.random(),wait:Math.random()*1.6,tw:Math.random()*6.3,far:.5+Math.random()}))}
+function draw(t){
+  if(start===null)start=t; const s=(t-start)/1000;
+  g.clearRect(0,0,W,H); const cx=W/2, cy=H*.42;
+  for(const q of stars){
+    const born=still?1:clamp((s-q.wait)/1.4); if(!born)continue;
+    const e=1-Math.pow(1-born,3), out=1+p*p*3.2*q.far;
+    const x=cx+(q.x*W-cx)*out, y=cy+(q.y*H+(1-e)*60-cy)*out;
+    g.globalAlpha=e*(1-p*.75)*(still?.8:.55+.45*Math.sin(s*1.3+q.tw));
+    g.fillStyle='#f4f0e6'; g.beginPath(); g.arc(x,y,q.r,0,6.2832); g.fill();
+  }
+  if(heroOn&&!still)requestAnimationFrame(draw);
+}
+size();seed();requestAnimationFrame(draw);
+addEventListener('resize',()=>{size();if(still)requestAnimationFrame(draw)});
+
+/* 下へ送ったとき */
+const flow=$('#flow'), bar=$('#bar'), scenes=$$('.scene'), backs=$$('.backs div');
+let queued=false;
+function onScroll(){
+  queued=false; const vh=innerHeight, r=hero.getBoundingClientRect();
+  p=clamp(-r.top/(r.height*.85));
+  const was=heroOn; heroOn=r.bottom>0; if(heroOn&&!was&&!still)requestAnimationFrame(draw);
+  if(!still){heroText.style.transform=`translateY(${p*60}px)`;heroText.style.opacity=1-p*1.25}
+  bar.classList.toggle('show',r.bottom<40);
+  const f=flow.getBoundingClientRect(); flow.style.setProperty('--p',still?1:clamp((vh*.72-f.top)/f.height));
+  let on=0; scenes.forEach((s,i)=>{if(s.getBoundingClientRect().top<vh*.5)on=i});
+  backs.forEach((b,i)=>b.classList.toggle('on',i===on));
+}
+addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(onScroll)}},{passive:true});
+onScroll();
+
+/* シャボン玉 */
+const answers=$('#answers'), again=$('#again'), bubbles=$$('.bubble'), box=$('#bubbles');
+bubbles.forEach(b=>b.addEventListener('click',()=>{
+  if(b.classList.contains('pop'))return;
+  const br=b.getBoundingClientRect(), xr=box.getBoundingClientRect();
+  const cx=br.left-xr.left+br.width/2, cy=br.top-xr.top+br.height/2, name=b.textContent;
+  if(!still&&box.animate)for(let i=0;i<14;i++){
+    const d=document.createElement('i'), a=i/14*6.2832, len=br.width*(.6+Math.random()*.35); d.className='drop';
+    d.style.left=cx-3+'px'; d.style.top=cy-3+'px'; box.appendChild(d);
+    d.animate([{transform:`translate(${Math.cos(a)*br.width*.45}px,${Math.sin(a)*br.width*.45}px)`,opacity:1},{transform:`translate(${Math.cos(a)*len}px,${Math.sin(a)*len+18}px) scale(.2)`,opacity:0}],{duration:600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>d.remove();
+  }
+  b.classList.add('pop'); b.disabled=true; if(navigator.vibrate)navigator.vibrate(12);
+  const card=document.createElement('div'); card.className='ans';
+  const h=document.createElement('b'); h.textContent=name; const t=document.createElement('span'); t.textContent=b.dataset.a;
+  card.append(h,t); answers.prepend(card); again.hidden=false;
+}));
+again.addEventListener('click',()=>{bubbles.forEach(b=>{b.classList.remove('pop');b.disabled=false});answers.textContent='';again.hidden=true});
+
+/* 音の絵 */
+const wc=$('#wave'), wg=wc.getContext('2d'); let kind='sea', waveOn=false;
+function wave(t){
+  const d=Math.min(devicePixelRatio||1,2), w=wc.clientWidth, h=wc.clientHeight, s=still?1:t/1000;
+  if(wc.width!==w*d){wc.width=w*d;wc.height=h*d} wg.setTransform(d,0,0,d,0,0); wg.clearRect(0,0,w,h);
+  wg.strokeStyle=wg.fillStyle='#ebe3d3'; wg.lineWidth=2; wg.lineCap='round';
+  if(kind==='rain')for(let i=0;i<34;i++){const x=(i*47%97)/97*w, y=((s*(70+i%5*14)+i*31)%(h+14))-12;wg.globalAlpha=.35+(i%3)*.2;wg.beginPath();wg.moveTo(x,y);wg.lineTo(x-3,y+10);wg.stroke()}
+  if(kind==='sea')for(let k=0;k<3;k++){wg.globalAlpha=.9-k*.28;wg.beginPath();for(let x=0;x<=w;x+=4){const y=h*(.34+k*.2)+Math.sin(x/38+s*(1.1-k*.25)+k*2)*(10+4*Math.sin(s*.6+k));x?wg.lineTo(x,y):wg.moveTo(x,y)}wg.stroke()}
+  if(kind==='wood')for(let i=0;i<22;i++){const x=((s*(10+i%4*5)+i*53)%(w+20))-10, y=(i*29%61)/61*(h-16)+8+Math.sin(s+i)*6;wg.globalAlpha=.4+(i%3)*.2;wg.beginPath();wg.ellipse(x,y,6,2.6,Math.sin(s*.8+i),0,6.2832);wg.fill()}
+  if(kind==='fire')for(let i=0;i<30;i++){const q=(s*(.28+i%5*.07)+i*.137)%1, x=w/2+((i*37%71)/71-.5)*w*.5*(1-q*.5)+Math.sin(s*2+i)*4;wg.globalAlpha=1-q;wg.beginPath();wg.arc(x,h-q*h,1+(1-q)*3,0,6.2832);wg.fill()}
+  wg.globalAlpha=1; if(waveOn&&!still)requestAnimationFrame(wave);
+}
+if('IntersectionObserver'in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!waveOn){waveOn=true;requestAnimationFrame(wave)}else if(!v)waveOn=false}).observe(wc); else requestAnimationFrame(wave);
+$$('#chips button').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.w;$$('#chips button').forEach(o=>o.setAttribute('aria-pressed',o===b));if(still)requestAnimationFrame(wave)}));
+
+/* 星の瓶: 底から積もる */
+const jar=$('#jar'), num=$('#num');
+const pile=[[22,12],[36,11.5],[50,12.5],[62,11.5],[28,19],[43,18.5],[57,19.5],[22,25.5],[36,26],[50,26.5],[61,27],[30,33],[47,33.5]];
+pile.forEach(([x,y],i)=>{const s=document.createElement('img');s.className='star';s.src='star.png';s.alt='';
+  s.style.cssText=`--x:${x}%;--y:${y}%;--r:${(i*47%50)-25}deg;--d:${i*.22}s;--hd:${Math.random()*.15}s;--hx:${(Math.random()-.5)*70}px;--hy:${-50-Math.random()*120}px`;jar.appendChild(s)});
+let full=still; if(still)num.textContent=pile.length;
+onSee(jar,()=>{if(still)return;jar.classList.add('fall');pile.forEach((_,i)=>setTimeout(()=>num.textContent=i+1,i*220+700));setTimeout(()=>full=true,pile.length*220+900)},.55);
+jar.addEventListener('click',()=>{if(!full||still)return;full=false;jar.classList.remove('fall');jar.classList.add('hop');if(navigator.vibrate)navigator.vibrate([10,40,10]);setTimeout(()=>{full=true},1100);
+  setTimeout(()=>{jar.querySelectorAll('.star').forEach(s=>{s.style.opacity=1;s.style.translate='0 0'});jar.classList.remove('hop')},1060)});
+
+/* 長押し(指が少しずれても続く) */
+const hold=$('#hold'), prog=$('#prog'), said=$('#said'); let from=null, raf=0, done=false;
+function tick(t){if(from===null)from=t;const q=clamp((t-from)/3000);prog.style.strokeDashoffset=440*(1-q);
+  if(q<1){raf=requestAnimationFrame(tick);return}
+  done=true;hold.classList.add('done');said.textContent='今夜も、おやすみなさい。';if(navigator.vibrate)navigator.vibrate(30)}
+function press(e){e.preventDefault&&e.preventDefault();if(done){done=false;hold.classList.remove('done')}cancelAnimationFrame(raf);from=null;said.textContent='そのまま…';raf=requestAnimationFrame(tick)}
+function release(){if(done)return;cancelAnimationFrame(raf);prog.style.strokeDashoffset=440;said.textContent='3秒間、押してください'}
+hold.addEventListener('pointerdown',e=>{try{hold.setPointerCapture(e.pointerId)}catch(_){}press(e)});
+['pointerup','pointercancel'].forEach(n=>hold.addEventListener(n,release));
+hold.addEventListener('contextmenu',e=>e.preventDefault());
+hold.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)press(e)});
+hold.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')release()});
+})();
+</script>
+</body>
+</html>
